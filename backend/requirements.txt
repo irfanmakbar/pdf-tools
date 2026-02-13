@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pymupdf
+pikepdf
+pdf2docx
+python-docx
+Pillow
+pytesseract
+openpyxl
+python-pptx
+aiofiles
