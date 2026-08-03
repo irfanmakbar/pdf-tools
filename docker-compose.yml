@@ -1,0 +1,45 @@
+services:
+  pdf-tools:
+    build:
+      context: .
+      args:
+        PDF_TOOLS_MAX_UPLOAD_MB: ${PDF_TOOLS_MAX_UPLOAD_MB:-50}
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PDF_TOOLS_USERNAME: ${PDF_TOOLS_USERNAME:?Set PDF_TOOLS_USERNAME}
+      PDF_TOOLS_PASSWORD: ${PDF_TOOLS_PASSWORD:?Set PDF_TOOLS_PASSWORD}
+      PDF_TOOLS_MAX_UPLOAD_MB: ${PDF_TOOLS_MAX_UPLOAD_MB:-50}
+      PDF_TOOLS_MAX_UPLOAD_FILES: ${PDF_TOOLS_MAX_UPLOAD_FILES:-20}
+      PDF_TOOLS_PROCESSING_CONCURRENCY: ${PDF_TOOLS_PROCESSING_CONCURRENCY:-2}
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      - /app/frontend/.next/cache:size=64m,uid=10001,gid=10001
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 2g
+    cpus: 2.0
+    restart: unless-stopped
+
+  stirling-pdf:
+    image: ${STIRLING_PDF_IMAGE:-stirlingtools/stirling-pdf:2.14.2}
+    profiles: ["full"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SYSTEM_ENABLEANALYTICS: "false"
+      SECURITY_ENABLELOGIN: "true"
+      SECURITY_INITIALLOGIN_USERNAME: ${STIRLING_USERNAME:-admin}
+      SECURITY_INITIALLOGIN_PASSWORD: ${STIRLING_PASSWORD:?Set STIRLING_PASSWORD when using the full profile}
+      SYSTEM_GOOGLEVISIBILITY: "false"
+    volumes:
+      - stirling-config:/configs
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  stirling-config:
