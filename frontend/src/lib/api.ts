@@ -3,20 +3,22 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
 export async function processFiles({
   endpoint,
   files,
+  multiple,
   fields = {},
   onProgress
 }: {
   endpoint: string
   files: File[]
+  multiple: boolean
   fields?: Record<string, string>
   onProgress?: (progress: number) => void
 }): Promise<Blob> {
   const formData = new FormData()
 
-  if (files.length === 1) {
-    formData.append("file", files[0])
-  } else {
+  if (multiple) {
     files.forEach(f => formData.append("files", f))
+  } else {
+    formData.append("file", files[0])
   }
 
   Object.entries(fields).forEach(([key, value]) => {
@@ -35,7 +37,8 @@ export async function processFiles({
     })
 
     xhr.addEventListener("load", () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
+      const isJson = xhr.getResponseHeader("content-type")?.includes("application/json")
+      if (xhr.status >= 200 && xhr.status < 300 && !isJson) {
         resolve(xhr.response as Blob)
       } else {
         try {
@@ -44,7 +47,10 @@ export async function processFiles({
             const text = reader.result as string
             try {
               const json = JSON.parse(text)
-              reject(new Error(json.detail || json.error || "Processing failed"))
+              const detail = Array.isArray(json.detail)
+                ? json.detail.map((item: { msg?: string }) => item.msg).filter(Boolean).join(", ")
+                : json.detail
+              reject(new Error(detail || json.error || "Processing failed"))
             } catch {
               reject(new Error(`Processing failed (${xhr.status})`))
             }

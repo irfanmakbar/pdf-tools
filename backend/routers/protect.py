@@ -2,6 +2,7 @@ import io
 from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import StreamingResponse
 
+from api_utils import read_upload, run_processing
 from services.pdf_service import protect_pdf, unlock_pdf
 
 router = APIRouter()
@@ -12,8 +13,8 @@ async def protect(
     file: UploadFile = File(...),
     password: str = Form(...)
 ):
-    content = await file.read()
-    result = protect_pdf(io.BytesIO(content), password)
+    content = await read_upload(file)
+    result = await run_processing(protect_pdf, io.BytesIO(content), password)
 
     return StreamingResponse(
         result,
@@ -27,8 +28,8 @@ async def unlock(
     file: UploadFile = File(...),
     password: str = Form(...)
 ):
-    content = await file.read()
-    result = unlock_pdf(io.BytesIO(content), password)
+    content = await read_upload(file)
+    result = await run_processing(unlock_pdf, io.BytesIO(content), password)
 
     return StreamingResponse(
         result,

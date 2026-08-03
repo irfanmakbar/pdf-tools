@@ -1,5 +1,5 @@
-import { tools, categories } from "@/lib/tools"
-import { ToolCard } from "@/components/tool-card"
+import { ToolCatalog } from "@/components/tool-catalog"
+import { nativeTools, tools } from "@/lib/tools"
 
 export default function Home() {
   return (
@@ -9,23 +9,13 @@ export default function Home() {
           PDF Tools
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          Every tool you need to work with PDFs in one place. Free and open-source.
+          Private PDF processing on infrastructure you control.
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {nativeTools.length} tools available now · {tools.length - nativeTools.length} self-hosted tool scaffolds
         </p>
       </div>
-
-      {categories.map(category => {
-        const categoryTools = tools.filter(t => t.category === category.id)
-        return (
-          <section key={category.id} className="mb-10">
-            <h2 className="mb-4 text-lg font-semibold">{category.label}</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {categoryTools.map(tool => (
-                <ToolCard key={tool.id} tool={tool} />
-              ))}
-            </div>
-          </section>
-        )
-      })}
+      <ToolCatalog />
     </div>
   )
 }

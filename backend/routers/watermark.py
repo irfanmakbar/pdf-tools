@@ -2,6 +2,7 @@ import io
 from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import StreamingResponse
 
+from api_utils import read_upload, run_processing
 from services.pdf_service import add_watermark
 
 router = APIRouter()
@@ -15,8 +16,9 @@ async def watermark(
     opacity: float = Form(0.3),
     rotation: int = Form(-45)
 ):
-    content = await file.read()
-    result = add_watermark(
+    content = await read_upload(file)
+    result = await run_processing(
+        add_watermark,
         io.BytesIO(content),
         text=text,
         font_size=font_size,
