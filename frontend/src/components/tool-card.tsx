@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import type { ToolDefinition } from "@/lib/tools"
 
 export function ToolCard({ tool }: { tool: ToolDefinition }) {
@@ -12,7 +13,10 @@ export function ToolCard({ tool }: { tool: ToolDefinition }) {
             <Icon className="h-5 w-5" />
           </div>
           <div>
-            <CardTitle className="text-base">{tool.title}</CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-base">{tool.title}</CardTitle>
+              {tool.status === "scaffolded" && <Badge variant="secondary">Scaffolded</Badge>}
+            </div>
             <CardDescription className="mt-1 text-sm">
               {tool.description}
             </CardDescription>

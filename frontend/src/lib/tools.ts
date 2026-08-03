@@ -15,6 +15,7 @@ import {
   Type,
   Hash
 } from "lucide-react"
+import { stirlingScaffoldTools } from "@/lib/stirling-tools"
 
 export interface ToolDefinition {
   id: string
@@ -22,26 +23,30 @@ export interface ToolDefinition {
   description: string
   icon: typeof Merge
   href: string
-  category: "core" | "convert" | "advanced"
+  category: "core" | "organize" | "convert" | "edit" | "security" | "advanced"
   acceptedFiles: Record<string, string[]>
   multiple: boolean
   endpoint: string
   outputType: "pdf" | "docx" | "zip" | "json"
   outputFilename: string
   fields?: ToolField[]
+  status?: "available" | "scaffolded"
+  engine?: "native" | "stirling"
+  upstreamEndpoint?: string
+  stirlingEndpoints?: readonly string[]
 }
 
 export interface ToolField {
   name: string
   label: string
-  type: "text" | "number" | "select" | "range"
+  type: "text" | "password" | "number" | "select" | "range"
   defaultValue: string | number
   options?: { label: string; value: string }[]
   min?: number
   max?: number
 }
 
-export const tools: ToolDefinition[] = [
+export const nativeTools: ToolDefinition[] = [
   {
     id: "merge",
     title: "Merge PDF",
@@ -52,6 +57,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: true,
     endpoint: "/api/merge",
+    stirlingEndpoints: ["/general/merge-pdfs"],
     outputType: "pdf",
     outputFilename: "merged.pdf"
   },
@@ -65,6 +71,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/split",
+    stirlingEndpoints: ["/general/split-pages"],
     outputType: "zip",
     outputFilename: "split_pages.zip",
     fields: [
@@ -86,6 +93,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/compress",
+    stirlingEndpoints: ["/misc/compress-pdf"],
     outputType: "pdf",
     outputFilename: "compressed.pdf",
     fields: [
@@ -112,6 +120,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/rotate",
+    stirlingEndpoints: ["/general/rotate-pdf"],
     outputType: "pdf",
     outputFilename: "rotated.pdf",
     fields: [
@@ -144,6 +153,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"] },
     multiple: false,
     endpoint: "/api/convert/word-to-pdf",
+    stirlingEndpoints: ["/convert/file/pdf"],
     outputType: "pdf",
     outputFilename: "converted.pdf"
   },
@@ -157,6 +167,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/convert/pdf-to-word",
+    stirlingEndpoints: ["/convert/pdf/word"],
     outputType: "docx",
     outputFilename: "converted.docx"
   },
@@ -170,6 +181,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "image/*": [".jpg", ".jpeg", ".png", ".webp"] },
     multiple: true,
     endpoint: "/api/convert/image-to-pdf",
+    stirlingEndpoints: ["/convert/img/pdf"],
     outputType: "pdf",
     outputFilename: "images.pdf"
   },
@@ -183,6 +195,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/convert/pdf-to-image",
+    stirlingEndpoints: ["/convert/pdf/img"],
     outputType: "zip",
     outputFilename: "pdf_images.zip",
     fields: [
@@ -219,6 +232,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] },
     multiple: false,
     endpoint: "/api/convert/excel-to-pdf",
+    stirlingEndpoints: ["/convert/file/pdf"],
     outputType: "pdf",
     outputFilename: "converted.pdf"
   },
@@ -232,6 +246,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"] },
     multiple: false,
     endpoint: "/api/convert/pptx-to-pdf",
+    stirlingEndpoints: ["/convert/file/pdf"],
     outputType: "pdf",
     outputFilename: "converted.pdf"
   },
@@ -245,6 +260,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/watermark",
+    stirlingEndpoints: ["/security/add-watermark"],
     outputType: "pdf",
     outputFilename: "watermarked.pdf",
     fields: [
@@ -286,13 +302,14 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/protect",
+    stirlingEndpoints: ["/security/add-password"],
     outputType: "pdf",
     outputFilename: "protected.pdf",
     fields: [
       {
         name: "password",
         label: "Password",
-        type: "text",
+        type: "password",
         defaultValue: ""
       }
     ]
@@ -307,13 +324,14 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/unlock",
+    stirlingEndpoints: ["/security/remove-password"],
     outputType: "pdf",
     outputFilename: "unlocked.pdf",
     fields: [
       {
         name: "password",
         label: "Password",
-        type: "text",
+        type: "password",
         defaultValue: ""
       }
     ]
@@ -341,6 +359,7 @@ export const tools: ToolDefinition[] = [
     acceptedFiles: { "application/pdf": [".pdf"] },
     multiple: false,
     endpoint: "/api/page-numbers",
+    stirlingEndpoints: ["/misc/add-page-numbers"],
     outputType: "pdf",
     outputFilename: "numbered.pdf",
     fields: [
@@ -378,12 +397,17 @@ export const tools: ToolDefinition[] = [
   }
 ]
 
+export const tools: ToolDefinition[] = [...nativeTools, ...stirlingScaffoldTools]
+
 export function getToolById(id: string): ToolDefinition | undefined {
   return tools.find(t => t.id === id)
 }
 
 export const categories = [
   { id: "core" as const, label: "Core PDF Tools" },
+  { id: "organize" as const, label: "Organize & Layout" },
   { id: "convert" as const, label: "Convert" },
+  { id: "edit" as const, label: "Edit & Annotate" },
+  { id: "security" as const, label: "Security & Signing" },
   { id: "advanced" as const, label: "Advanced" }
 ]

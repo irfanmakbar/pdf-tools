@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, Download, Loader2, CheckCircle2, Copy } from "lucide-react"
+import { ArrowLeft, Download, Loader2, CheckCircle2, Copy, ServerCog } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -30,6 +31,59 @@ export function ToolPage({ tool }: { tool: ToolDefinition }) {
 
   const Icon = tool.icon
 
+  if (tool.status === "scaffolded") {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-8">
+        <Link
+          href="/"
+          className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          All Tools
+        </Link>
+
+        <div className="mb-8 flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Icon className="h-6 w-6" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold">{tool.title}</h1>
+              <Badge variant="secondary">Scaffolded</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground">{tool.description}</p>
+          </div>
+        </div>
+
+        <div className="space-y-4 rounded-xl border bg-card p-6">
+          <ServerCog className="h-10 w-10 text-muted-foreground" />
+          <div>
+            <h2 className="font-semibold">Self-hosted adapter ready for implementation</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              This tool is registered and routed, but its operation-specific form and response
+              handling are not connected yet. It will never silently send a document to a cloud service.
+            </p>
+          </div>
+          {tool.stirlingEndpoints && tool.stirlingEndpoints.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">
+                Stirling endpoint{tool.stirlingEndpoints.length === 1 ? "" : "s"}
+              </p>
+              {tool.stirlingEndpoints.map(endpoint => (
+                <code
+                  key={endpoint}
+                  className="block overflow-x-auto rounded-md bg-muted px-3 py-2 text-xs"
+                >
+                  {endpoint}
+                </code>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   async function handleProcess() {
     if (files.length === 0) return
     setIsProcessing(true)
@@ -46,6 +100,7 @@ export function ToolPage({ tool }: { tool: ToolDefinition }) {
         const blob = await processFiles({
           endpoint: tool.endpoint,
           files,
+          multiple: tool.multiple,
           fields,
           onProgress: setProgress
         })
@@ -142,7 +197,7 @@ export function ToolPage({ tool }: { tool: ToolDefinition }) {
                   ) : (
                     <Input
                       id={field.name}
-                      type="text"
+                      type={field.type === "password" ? "password" : "text"}
                       placeholder={field.label}
                       value={fields[field.name] || ""}
                       onChange={(e) => setFields(prev => ({ ...prev, [field.name]: e.target.value }))}
